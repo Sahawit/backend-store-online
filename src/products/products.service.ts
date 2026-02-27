@@ -10,28 +10,38 @@ export class ProductsService {
 
   // ➕ ฟังก์ชันสร้างสินค้าใหม่
   async create(dto: any) { 
-    // รับข้อมูลจาก DTO แล้วทำการบันทึกลงฐานข้อมูล
     return new this.productModel(dto).save(); 
   }
 
   // 🔎 ฟังก์ชันดึงรายการสินค้าทั้งหมด
   async findAll() { 
-    // หาข้อมูลทั้งหมดที่มีในคอลเลกชัน products
     return this.productModel.find().exec(); 
+  }
+
+  // ✨ ฟังก์ชันแก้ไขสินค้า (เพิ่มส่วนนี้เข้าไป)
+  async update(id: string, updateData: any) {
+    const updatedProduct = await this.productModel
+      .findByIdAndUpdate(
+        id, 
+        updateData, 
+        { returnDocument: 'after' } // ✅ เปลี่ยนจาก { new: true } เป็นตัวนี้
+      )
+      .exec();
+
+    if (!updatedProduct) {
+      throw new NotFoundException(`ไม่พบสินค้าไอดี ${id} ที่ต้องการแก้ไข`);
+    }
+    return updatedProduct;
   }
 
   // 🗑️ ฟังก์ชันลบสินค้า
   async remove(id: string) {
-    // ใช้คำสั่งหาตาม ID และลบทิ้งทันที
     const result = await this.productModel.findByIdAndDelete(id).exec();
     
-    // ⚠️ ตรวจสอบ: ถ้าค่า result เป็น null แปลว่า ID ที่ส่งมาไม่มีในฐานข้อมูล
     if (!result) {
-      // แจ้ง Error 404 กลับไป เพื่อให้ผู้ใช้งานทราบ
       throw new NotFoundException(`ไม่พบสินค้าไอดี ${id} ที่ต้องการลบ`);
     }
     
-    // ถ้าลบสำเร็จ ให้ส่งข้อความยืนยันกลับไป
     return { message: 'ลบสินค้าสำเร็จ', deletedId: id };
   }
 }

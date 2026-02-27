@@ -12,7 +12,7 @@ export class AuthController {
   constructor(private authService: AuthService) {}
 
   // 📝 API สำหรับสมัครสมาชิก (POST http://localhost:3000/auth/register)
-  @Post('register')
+  @Post('signup')
   async register(@Body() loginDto: LoginDto) { 
     // รับข้อมูลจาก Body และส่งต่อไปยังฟังก์ชัน register ในไฟล์ auth.service.ts
     return this.authService.register(loginDto);

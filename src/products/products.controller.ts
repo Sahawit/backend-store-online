@@ -1,33 +1,41 @@
-import { Controller, Get, Post, Body, UseGuards, Delete, Param } from '@nestjs/common';
+import { Controller, Get, Post, Body, UseGuards, Delete, Param, Patch } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { RolesGuard } from '../auth/roles.guard';
 import { Roles } from '../auth/roles.decorator';
+import { UpdateProductDto } from './dto/update-product.dto';
+import { CreateProductDto } from './dto/create-product.dto';
 
-@Controller('products') // 🌏 เข้าถึงผ่าน http://localhost:3000/products
+@Controller('products')
 export class ProductsController {
-  constructor(private readonly productsService: ProductsService) {}
+  constructor(private readonly productsService: ProductsService) { }
 
-  // 🛍️ ดูสินค้าทั้งหมด: ใครก็ดูได้ (ไม่ต้องใช้ Guard)
+  // 🛍️ ดูสินค้าทั้งหมด
   @Get()
-  findAll() { 
-    return this.productsService.findAll(); 
+  findAll() {
+    return this.productsService.findAll();
   }
 
-  // ➕ เพิ่มสินค้าใหม่
+  // ➕ เพิ่มสินค้าใหม่ (Admin Only)
   @Post()
-  @UseGuards(JwtAuthGuard, RolesGuard) // ต้อง Login และผ่านการตรวจสิทธิ์
-  @Roles('admin') // 🛡️ ตรวจป้าย: อนุญาตเฉพาะ Role 'admin' เท่านั้น
-  create(@Body() body: any) {
-    return this.productsService.create(body);
-  }
-
-  // 🗑️ ลบสินค้า
-  @Delete(':id') // รับ Param ชื่อ id เช่น /products/123
   @UseGuards(JwtAuthGuard, RolesGuard)
-  @Roles('admin') // 🛡️ ล็อคไว้ให้เฉพาะ Admin ลบได้เท่านั้น เพื่อป้องกันความปลอดภัย
+  @Roles('admin')
+ create(@Body() createProductDto: CreateProductDto) { 
+  return this.productsService.create(createProductDto);
+}
+
+  // ✏️ แก้ไขข้อมูลสินค้า (Admin Only)
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
+  update(@Param('id') id: string, @Body() updateProductDto: UpdateProductDto) { // ✨ เปลี่ยน body: any เป็นตัวนี้
+    return this.productsService.update(id, updateProductDto);
+  }
+  // 🗑️ ลบสินค้า (Admin Only)
+  @Delete(':id')
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('admin')
   remove(@Param('id') id: string) {
-    // ส่ง id ที่รับมาจาก URL ไปให้ Service ทำการลบใน DB
     return this.productsService.remove(id);
   }
 }
